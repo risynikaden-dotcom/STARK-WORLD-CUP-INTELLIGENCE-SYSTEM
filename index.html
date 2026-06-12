@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>STARK WORLD CUP INTELLIGENCE SYSTEM</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --red-deep: #8B0000;
+  --red-bright: #C0392B;
+  --gold: #FFD700;
+  --amber: #FFA500;
+  --blue: #00BFFF;
+  --blue-strong: #1E90FF;
+  --black: #0a0a0a;
+  --panel: rgba(16,16,16,0.92);
+  --text: #f3f3f3;
+  --plate-cut: polygon(0 18px, 18px 0, calc(100% - 28px) 0, 100% 28px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 28px 100%, 0 calc(100% - 28px));
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; margin: 0; font-family: 'Orbitron', sans-serif; background: #050505; color: var(--text); overflow-x: hidden; }
+body {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 23%, rgba(0,191,255,0.28) 0 0.4%, transparent 7%),
+    radial-gradient(circle at 50% 23%, rgba(255,255,255,0.16), transparent 12%),
+    linear-gradient(109deg, transparent 0 17%, rgba(139,0,0,0.34) 18% 27%, rgba(255,215,0,0.16) 28% 31%, transparent 32%),
+    linear-gradient(251deg, transparent 0 17%, rgba(139,0,0,0.34) 18% 27%, rgba(255,215,0,0.16) 28% 31%, transparent 32%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 42px),
+    repeating-linear-gradient(0deg, rgba(0,191,255,0.025) 0 1px, transparent 1px 42px),
+    linear-gradient(180deg, #030303 0%, #12100f 54%, #050505 100%);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(192,57,43,0.30), transparent 42%),
+    radial-gradient(circle at 50% 24%, transparent 0 5.7rem, rgba(0,191,255,0.20) 5.8rem 6rem, transparent 6.1rem),
+    repeating-linear-gradient(180deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 1px, transparent 1px, transparent 5px),
+    linear-gradient(115deg, rgba(255,215,0,0.10) 0%, rgba(10,10,10,0.82) 46%, rgba(0,191,255,0.10) 100%);
+  mix-blend-mode: screen;
+  opacity: 0.78;
+  pointer-events: none;
+  z-index: 0;
+}
+body::after { content: ""; position: fixed; inset: 0; background-image: repeating-linear-gradient(120deg, transparent 0px, transparent 10px, rgba(255,215,0,0.035) 11px, transparent 12px); opacity: 0.38; pointer-events: none; z-index: 0; }
+#particles { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+.particle { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle, rgba(0,191,255,0.9) 0%, rgba(255,215,0,0.7) 60%, transparent 100%); filter: blur(0.7px); opacity: 0.7; animation: float 8s infinite ease-in-out; }
+.particle:nth-child(1) { left: 12%; top: 18%; animation-delay: 0s; animation-duration: 10s; }
+.particle:nth-child(2) { left: 28%; top: 48%; animation-delay: 1.3s; animation-duration: 9s; }
+.particle:nth-child(3) { left: 42%; top: 12%; animation-delay: 4s; animation-duration: 12s; }
+.particle:nth-child(4) { left: 70%; top: 8%; animation-delay: 3s; animation-duration: 11s; }
+.particle:nth-child(5) { left: 86%; top: 36%; animation-delay: 1.2s; animation-duration: 8s; }
+.particle:nth-child(6) { left: 55%; top: 75%; animation-delay: 5s; animation-duration: 10s; }
+.particle:nth-child(7) { left: 18%; top: 76%; animation-delay: 2.5s; animation-duration: 9.5s; }
+@keyframes float { 0%,100% { transform: translateY(0) scale(0.8); opacity: 0.55; } 50% { transform: translateY(-18px) scale(1.1); opacity: 1; } }
+.container { position: relative; z-index: 2; max-width: 1300px; margin: 0 auto; padding: 24px 24px 48px; }
+.header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; padding: 24px 28px; background: linear-gradient(135deg, rgba(45,8,6,0.92), rgba(8,8,9,0.92) 46%, rgba(7,26,32,0.82)); border: 1px solid rgba(0,191,255,0.42); box-shadow: 0 0 45px rgba(0,191,255,0.18), inset 0 0 0 1px rgba(255,215,0,0.22); border-radius: 8px; clip-path: var(--plate-cut); backdrop-filter: blur(12px); }
+.title { font-size: clamp(1.5rem, 2vw, 2.4rem); letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); text-shadow: 0 0 22px rgba(255,215,0,0.35), 0 0 35px rgba(0,191,255,0.25); margin: 0; }
+.subtitle { color: #c9c9c9; font-size: 0.95rem; letter-spacing: 0.16em; margin: 4px 0 0; }
+.stats-grid { display: grid; gap: 18px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 28px; }
+.stat-card, .chart-card { position: relative; overflow: hidden; background: linear-gradient(145deg, rgba(46,8,8,0.94), rgba(15,15,15,0.96) 38%, rgba(5,23,29,0.92)); border: 1px solid rgba(255,215,0,0.22); box-shadow: 0 0 30px rgba(0,191,255,0.20), 0 0 18px rgba(255,165,0,0.08), inset 0 0 0 1px rgba(255,255,255,0.08); border-radius: 8px; clip-path: var(--plate-cut); }
+.stat-card::before, .chart-card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.08), transparent 18%, rgba(255,215,0,0.06) 44%, transparent 62%, rgba(0,191,255,0.08)); pointer-events: none; }
+.stat-card { padding: 22px 24px; min-height: 120px; border-left: 3px solid rgba(255,215,0,0.72); border-top: 2px solid rgba(0,191,255,0.55); }
+.stat-value { font-size: clamp(1.6rem, 2.2vw, 2.4rem); color: var(--gold); letter-spacing: 0.02em; margin: 0 0 8px; }
+.stat-label { margin: 0; color: #d9d9d9; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.18em; }
+.chart-grid { display: grid; gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.chart-card { padding: 24px 24px 18px; min-height: 440px; animation: fadeInScale 0.9s ease forwards; opacity: 0; transform: scale(0.96); }
+.chart-card:nth-child(1) { animation-delay: 0.1s; }
+.chart-card:nth-child(2) { animation-delay: 0.2s; }
+.chart-card:nth-child(3) { animation-delay: 0.3s; }
+.chart-card:nth-child(4) { animation-delay: 0.4s; }
+.chart-card:nth-child(5) { animation-delay: 0.5s; }
+.chart-card::after { content: ""; position: absolute; inset: 7px; pointer-events: none; border: 1px solid rgba(0,191,255,0.32); box-shadow: inset 0 0 22px rgba(0,191,255,0.22), 0 0 28px rgba(255,215,0,0.16); clip-path: var(--plate-cut); mix-blend-mode: screen; }
+.chart-title { position: relative; z-index: 1; margin: 0 0 18px; color: var(--gold); font-size: 1.1rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.chart-shell { position: relative; z-index: 1; height: 340px; }
+.chart-card:nth-child(3) .chart-shell, .chart-card:nth-child(5) .chart-shell { height: 360px; }
+canvas { max-width: 100%; }
+.footer { text-align: center; margin-top: 28px; color: #bbb; font-size: 0.84rem; letter-spacing: 0.17em; text-transform: uppercase; text-shadow: 0 0 16px rgba(0,191,255,0.12); }
+#loader { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 999; display: flex; align-items: center; justify-content: center; transition: opacity 0.4s ease; }
+.loader-ring { position: relative; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(0,191,255,0.16) 35%, transparent 70%); box-shadow: 0 0 45px rgba(0,191,255,0.3); }
+.loader-ring::before { content: ""; position: absolute; inset: 18px; border-radius: 50%; background: radial-gradient(circle, rgba(255,215,0,0.25), transparent 65%); box-shadow: inset 0 0 35px rgba(255,215,0,0.3); }
+.loader-ring::after { content: ""; position: absolute; inset: 20px; border-radius: 50%; border: 4px solid rgba(0,191,255,0.65); animation: spin 1.6s linear infinite; box-shadow: 0 0 20px rgba(0,191,255,0.9); }
+.loader-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+@keyframes fadeInScale { to { opacity: 1; transform: scale(1); } }
+@media (max-width: 1000px) { .chart-grid { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .container { padding: 18px 16px 32px; } .stats-grid { grid-template-columns: 1fr; } .header { flex-direction: column; align-items: flex-start; } }
+</style>
+</head>
+<body>
+<div id="particles">
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+</div>
+<div id="loader">
+  <div class="loader-ring">
+    <div class="loader-text">Arc Reactor</div>
+  </div>
+</div>
+<div class="container">
+  <header class="header">
+    <div>
+      <h1 class="title">⚙ STARK WORLD CUP INTELLIGENCE SYSTEM</h1>
+      <p class="subtitle">Iron Man AI dashboard for FIFA World Cup analytics</p>
+    </div>
+  </header>
+  <section class="stats-grid">
+    <div class="stat-card"><p class="stat-value" id="statMatches">0</p><p class="stat-label">Total Matches</p></div>
+    <div class="stat-card"><p class="stat-value" id="statGoals">0</p><p class="stat-label">Total Goals</p></div>
+    <div class="stat-card"><p class="stat-value" id="statTeams">0</p><p class="stat-label">Countries</p></div>
+    <div class="stat-card"><p class="stat-value" id="statChampions">0</p><p class="stat-label">Champions Honored</p></div>
+  </section>
+  <section class="chart-grid">
+    <article class="chart-card"><h2 class="chart-title">Global Match Footprint</h2><div class="chart-shell"><canvas id="chartPie"></canvas></div></article>
+    <article class="chart-card"><h2 class="chart-title">Golden Boot Arsenal</h2><div class="chart-shell"><canvas id="chartBar"></canvas></div></article>
+    <article class="chart-card"><h2 class="chart-title">Tournament Goals Trajectory</h2><div class="chart-shell"><canvas id="chartLine"></canvas></div></article>
+    <article class="chart-card"><h2 class="chart-title">Legendary Team Metrics</h2><div class="chart-shell"><canvas id="chartRadar"></canvas></div></article>
+    <article class="chart-card"><h2 class="chart-title">Venue Deployment Load</h2><div class="chart-shell"><canvas id="chartHBar"></canvas></div></article>
+  </section>
+  <footer class="footer">POWERED BY STARK ANALYTICS</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const fixturesCSV = `group,stage,team1,team2,venue,city,country,date,kickoff_et,team1_confederation,team1_fifa_rank,team1_coach,team2_confederation,team2_fifa_rank,team2_coach
+A,Group Stage,Mexico,South Africa,Estadio Azteca,Mexico City,Mexico,2026-06-11,20:00 ET,CONCACAF,15,Javier Aguirre,CAF,60,Hugo Broos
+A,Group Stage,South Korea,Czechia,Estadio Akron,Guadalajara,Mexico,2026-06-11,22:00 ET,AFC,25,Hong Myung-bo,UEFA,41,Ivan Hasek
+A,Group Stage,South Korea,Mexico,Estadio Akron,Guadalajara,Mexico,2026-06-18,21:00 ET,AFC,25,Hong Myung-bo,CONCACAF,15,Javier Aguirre
+A,Group Stage,Czechia,South Africa,Estadio Akron,Guadalajara,Mexico,2026-06-18,18:00 ET,UEFA,41,Ivan Hasek,CAF,60,Hugo Broos
+A,Group Stage,Czechia,Mexico,Estadio Azteca,Mexico City,Mexico,2026-06-24,21:00 ET,UEFA,41,Ivan Hasek,CONCACAF,15,Javier Aguirre
+A,Group Stage,South Africa,South Korea,Estadio Azteca,Mexico City,Mexico,2026-06-24,21:00 ET,CAF,60,Hugo Broos,AFC,25,Hong Myung-bo
+B,Group Stage,Canada,Bosnia and Herzegovina,BMO Field,Toronto,Canada,2026-06-12,15:00 ET,CONCACAF,30,Jesse Marsch,UEFA,52,Sergej Barbarez
+B,Group Stage,Qatar,Switzerland,Lumen Field,Seattle,USA,2026-06-13,15:00 ET,AFC,35,Marquez Lopez,UEFA,19,Murat Yakin
+B,Group Stage,Switzerland,Bosnia and Herzegovina,BC Place,Vancouver,Canada,2026-06-18,15:00 ET,UEFA,19,Murat Yakin,UEFA,52,Sergej Barbarez
+B,Group Stage,Canada,Qatar,BC Place,Vancouver,Canada,2026-06-19,18:00 ET,CONCACAF,30,Jesse Marsch,AFC,35,Marquez Lopez
+B,Group Stage,Switzerland,Canada,BC Place,Vancouver,Canada,2026-06-24,18:00 ET,UEFA,19,Murat Yakin,CONCACAF,30,Jesse Marsch
+B,Group Stage,Bosnia and Herzegovina,Qatar,BMO Field,Toronto,Canada,2026-06-24,18:00 ET,UEFA,52,Sergej Barbarez,AFC,35,Marquez Lopez
+C,Group Stage,Brazil,Morocco,MetLife Stadium,East Rutherford,USA,2026-06-13,18:00 ET,CONMEBOL,6,Dorival Júnior,CAF,8,Walid Regragui
+C,Group Stage,Haiti,Scotland,Gillette Stadium,Foxborough,USA,2026-06-13,21:00 ET,CONCACAF,83,Marc Collat,UEFA,47,Steve Clarke
+C,Group Stage,Brazil,Scotland,MetLife Stadium,East Rutherford,USA,2026-06-19,21:00 ET,CONMEBOL,6,Dorival Júnior,UEFA,47,Steve Clarke
+C,Group Stage,Morocco,Haiti,MetLife Stadium,East Rutherford,USA,2026-06-19,21:00 ET,CAF,8,Walid Regragui,CONCACAF,83,Marc Collat
+C,Group Stage,Scotland,Brazil,Gillette Stadium,Foxborough,USA,2026-06-24,21:00 ET,UEFA,47,Steve Clarke,CONMEBOL,6,Dorival Júnior
+C,Group Stage,Morocco,Haiti,Gillette Stadium,Foxborough,USA,2026-06-24,21:00 ET,CAF,8,Walid Regragui,CONCACAF,83,Marc Collat
+D,Group Stage,USA,Paraguay,SoFi Stadium,Inglewood,USA,2026-06-12,21:00 ET,CONCACAF,16,Mauricio Pochettino,CONMEBOL,64,Gustavo Alfaro
+D,Group Stage,Australia,Türkiye,MetLife Stadium,East Rutherford,USA,2026-06-13,12:00 ET,AFC,26,Tony Popovic,UEFA,42,Vincenzo Montella
+D,Group Stage,USA,Australia,Lincoln Financial Field,Philadelphia,USA,2026-06-19,15:00 ET,CONCACAF,16,Mauricio Pochettino,AFC,26,Tony Popovic
+D,Group Stage,Türkiye,Paraguay,MetLife Stadium,East Rutherford,USA,2026-06-20,00:00 ET,UEFA,42,Vincenzo Montella,CONMEBOL,64,Gustavo Alfaro
+D,Group Stage,Türkiye,USA,AT&T Stadium,Arlington,USA,2026-06-25,21:00 ET,UEFA,42,Vincenzo Montella,CONCACAF,16,Mauricio Pochettino
+D,Group Stage,Paraguay,Australia,AT&T Stadium,Arlington,USA,2026-06-25,21:00 ET,CONMEBOL,64,Gustavo Alfaro,AFC,26,Tony Popovic
+E,Group Stage,Germany,Curaçao,NRG Stadium,Houston,USA,2026-06-14,13:00 ET,UEFA,10,Julian Nagelsmann,CONCACAF,81,Dick Advocaat
+E,Group Stage,Ivory Coast,Ecuador,Lincoln Financial Field,Philadelphia,USA,2026-06-14,19:00 ET,CAF,33,Emerse Faé,CONMEBOL,24,Sebastián Beccacece
+E,Group Stage,Germany,Ivory Coast,NRG Stadium,Houston,USA,2026-06-20,19:00 ET,UEFA,10,Julian Nagelsmann,CAF,33,Emerse Faé
+E,Group Stage,Ecuador,Curaçao,Mercedes-Benz Stadium,Atlanta,USA,2026-06-20,22:00 ET,CONMEBOL,24,Sebastián Beccacece,CONCACAF,81,Dick Advocaat
+E,Group Stage,Ecuador,Germany,AT&T Stadium,Arlington,USA,2026-06-25,18:00 ET,CONMEBOL,24,Sebastián Beccacece,UEFA,10,Julian Nagelsmann
+E,Group Stage,Curaçao,Ivory Coast,AT&T Stadium,Arlington,USA,2026-06-25,18:00 ET,CONCACAF,81,Dick Advocaat,CAF,33,Emerse Faé
+F,Group Stage,Netherlands,Japan,AT&T Stadium,Arlington,USA,2026-06-14,16:00 ET,UEFA,7,Ronald Koeman,AFC,18,Hajime Moriyasu
+F,Group Stage,Sweden,Tunisia,Estadio BBVA,Monterrey,Mexico,2026-06-14,20:00 ET,UEFA,39,Jon Dahl Tomasson,CAF,40,Faouzi Benzarti
+F,Group Stage,Netherlands,Sweden,NRG Stadium,Houston,USA,2026-06-20,19:00 ET,UEFA,7,Ronald Koeman,UEFA,39,Jon Dahl Tomasson
+F,Group Stage,Tunisia,Japan,Estadio BBVA,Monterrey,Mexico,2026-06-20,14:00 ET,CAF,40,Faouzi Benzarti,AFC,18,Hajime Moriyasu
+F,Group Stage,Japan,Sweden,AT&T Stadium,Arlington,USA,2026-06-26,15:00 ET,AFC,18,Hajime Moriyasu,UEFA,39,Jon Dahl Tomasson
+F,Group Stage,Tunisia,Netherlands,AT&T Stadium,Arlington,USA,2026-06-26,15:00 ET,CAF,40,Faouzi Benzarti,UEFA,7,Ronald Koeman
+G,Group Stage,Belgium,Egypt,Lumen Field,Seattle,USA,2026-06-15,15:00 ET,UEFA,9,Domenico Tedesco,CAF,29,Hossam El-Badry
+G,Group Stage,Iran,New Zealand,SoFi Stadium,Inglewood,USA,2026-06-15,18:00 ET,AFC,21,Amir Ghalenoei,OFC,95,Darren Bazeley
+G,Group Stage,Belgium,Iran,SoFi Stadium,Inglewood,USA,2026-06-21,18:00 ET,UEFA,9,Domenico Tedesco,AFC,21,Amir Ghalenoei
+G,Group Stage,New Zealand,Egypt,Lumen Field,Seattle,USA,2026-06-21,15:00 ET,OFC,95,Darren Bazeley,CAF,29,Hossam El-Badry
+G,Group Stage,Egypt,Iran,Lumen Field,Seattle,USA,2026-06-26,18:00 ET,CAF,29,Hossam El-Badry,AFC,21,Amir Ghalenoei
+G,Group Stage,New Zealand,Belgium,SoFi Stadium,Inglewood,USA,2026-06-26,18:00 ET,OFC,95,Darren Bazeley,UEFA,9,Domenico Tedesco
+H,Group Stage,Spain,Cape Verde,Mercedes-Benz Stadium,Atlanta,USA,2026-06-15,12:00 ET,UEFA,2,Luis de la Fuente,CAF,70,Pedro Brito
+H,Group Stage,Saudi Arabia,Uruguay,Hard Rock Stadium,Miami,USA,2026-06-15,15:00 ET,AFC,57,Roberto Mancini,CONMEBOL,17,Marcelo Bielsa
+H,Group Stage,Spain,Saudi Arabia,Estadio Akron,Guadalajara,Mexico,2026-06-21,21:00 ET,UEFA,2,Luis de la Fuente,AFC,57,Roberto Mancini
+H,Group Stage,Uruguay,Cape Verde,Hard Rock Stadium,Miami,USA,2026-06-21,18:00 ET,CONMEBOL,17,Marcelo Bielsa,CAF,70,Pedro Brito
+H,Group Stage,Cape Verde,Saudi Arabia,Estadio Akron,Guadalajara,Mexico,2026-06-26,20:00 ET,CAF,70,Pedro Brito,AFC,57,Roberto Mancini
+H,Group Stage,Uruguay,Spain,Estadio Akron,Guadalajara,Mexico,2026-06-26,20:00 ET,CONMEBOL,17,Marcelo Bielsa,UEFA,2,Luis de la Fuente
+I,Group Stage,France,Senegal,MetLife Stadium,East Rutherford,USA,2026-06-16,15:00 ET,UEFA,1,Didier Deschamps,CAF,14,Aliou Cissé
+I,Group Stage,Iraq,Norway,Gillette Stadium,Foxborough,USA,2026-06-16,18:00 ET,AFC,61,Graham Arnold,UEFA,44,Ståle Solbakken
+I,Group Stage,France,Iraq,Lincoln Financial Field,Philadelphia,USA,2026-06-22,17:00 ET,UEFA,1,Didier Deschamps,AFC,61,Graham Arnold
+I,Group Stage,Norway,Senegal,Gillette Stadium,Foxborough,USA,2026-06-22,20:00 ET,UEFA,44,Ståle Solbakken,CAF,14,Aliou Cissé
+I,Group Stage,Norway,France,MetLife Stadium,East Rutherford,USA,2026-06-26,15:00 ET,UEFA,44,Ståle Solbakken,UEFA,1,Didier Deschamps
+I,Group Stage,Senegal,Iraq,MetLife Stadium,East Rutherford,USA,2026-06-26,15:00 ET,CAF,14,Aliou Cissé,AFC,61,Graham Arnold
+J,Group Stage,Argentina,Algeria,Arrowhead Stadium,Kansas City,USA,2026-06-16,21:00 ET,CONMEBOL,3,Lionel Scaloni,CAF,36,Vladimir Petkovic
+J,Group Stage,Austria,Jordan,AT&T Stadium,Arlington,USA,2026-06-17,00:00 ET,UEFA,23,Ralf Rangnick,AFC,68,Hussain Ammouta
+J,Group Stage,Argentina,Austria,AT&T Stadium,Arlington,USA,2026-06-22,13:00 ET,CONMEBOL,3,Lionel Scaloni,UEFA,23,Ralf Rangnick
+J,Group Stage,Jordan,Algeria,AT&T Stadium,Arlington,USA,2026-06-23,23:00 ET,AFC,68,Hussain Ammouta,CAF,36,Vladimir Petkovic
+J,Group Stage,Algeria,Austria,Arrowhead Stadium,Kansas City,USA,2026-06-27,22:00 ET,CAF,36,Vladimir Petkovic,UEFA,23,Ralf Rangnick
+J,Group Stage,Jordan,Argentina,AT&T Stadium,Arlington,USA,2026-06-27,22:00 ET,AFC,68,Hussain Ammouta,CONMEBOL,3,Lionel Scaloni
+K,Group Stage,Portugal,DR Congo,NRG Stadium,Houston,USA,2026-06-17,13:00 ET,UEFA,5,Roberto Martínez,CAF,51,Sébastien Desabre
+K,Group Stage,Uzbekistan,Colombia,Estadio Azteca,Mexico City,Mexico,2026-06-17,22:00 ET,AFC,62,Srecko Katanec,CONMEBOL,13,Néstor Lorenzo
+K,Group Stage,Portugal,Uzbekistan,Arrowhead Stadium,Kansas City,USA,2026-06-23,13:00 ET,UEFA,5,Roberto Martínez,AFC,62,Srecko Katanec
+K,Group Stage,Colombia,DR Congo,Arrowhead Stadium,Kansas City,USA,2026-06-23,16:00 ET,CONMEBOL,13,Néstor Lorenzo,CAF,51,Sébastien Desabre
+K,Group Stage,Colombia,Portugal,Hard Rock Stadium,Miami,USA,2026-06-27,20:00 ET,CONMEBOL,13,Néstor Lorenzo,UEFA,5,Roberto Martínez
+K,Group Stage,DR Congo,Uzbekistan,Hard Rock Stadium,Miami,USA,2026-06-27,20:00 ET,CAF,51,Sébastien Desabre,AFC,62,Srecko Katanec
+L,Group Stage,England,Croatia,AT&T Stadium,Arlington,USA,2026-06-17,15:00 ET,UEFA,4,Thomas Tuchel,UEFA,11,Zlatko Dalić
+L,Group Stage,Ghana,Panama,BMO Field,Toronto,Canada,2026-06-17,18:00 ET,CAF,65,Otto Addo,CONCACAF,53,Thomas Christiansen
+L,Group Stage,England,Ghana,Gillette Stadium,Foxborough,USA,2026-06-23,19:00 ET,UEFA,4,Thomas Tuchel,CAF,65,Otto Addo
+L,Group Stage,Croatia,Panama,BMO Field,Toronto,Canada,2026-06-23,21:00 ET,UEFA,11,Zlatko Dalić,CONCACAF,53,Thomas Christiansen
+L,Group Stage,Panama,England,MetLife Stadium,East Rutherford,USA,2026-06-27,15:00 ET,CONCACAF,53,Thomas Christiansen,UEFA,4,Thomas Tuchel
+L,Group Stage,Croatia,Ghana,MetLife Stadium,East Rutherford,USA,2026-06-27,15:00 ET,UEFA,11,Zlatko Dalić,CAF,65,Otto Addo
+,Round of 32,1A,2B,MetLife Stadium,East Rutherford,USA,2026-06-28,TBD,,,,,,
+,Round of 32,1B,2A,AT&T Stadium,Arlington,USA,2026-06-28,TBD,,,,,,
+,Round of 32,1C,2D,NRG Stadium,Houston,USA,2026-06-29,TBD,,,,,,
+,Round of 32,1D,2C,Rose Bowl,Pasadena,USA,2026-06-29,TBD,,,,,,
+,Round of 32,1E,2F,SoFi Stadium,Inglewood,USA,2026-06-30,TBD,,,,,,
+,Round of 32,1F,2E,Lumen Field,Seattle,USA,2026-06-30,TBD,,,,,,
+,Round of 32,1G,2H,Mercedes-Benz Stadium,Atlanta,USA,2026-07-01,TBD,,,,,,
+,Round of 32,1H,2G,Hard Rock Stadium,Miami,USA,2026-07-01,TBD,,,,,,
+,Round of 32,1I,2J,Lincoln Financial Field,Philadelphia,USA,2026-07-02,TBD,,,,,,
+,Round of 32,1J,2I,Arrowhead Stadium,Kansas City,USA,2026-07-02,TBD,,,,,,
+,Round of 32,1K,2L,Gillette Stadium,Foxborough,USA,2026-07-03,TBD,,,,,,
+,Round of 32,1L,2K,BC Place,Vancouver,Canada,2026-07-03,TBD,,,,,,
+,Round of 32,Best 3rd #1,Best 3rd #2,BMO Field,Toronto,Canada,2026-07-03,TBD,,,,,,
+,Round of 32,Best 3rd #3,Best 3rd #4,Estadio BBVA,Monterrey,Mexico,2026-07-03,TBD,,,,,,
+,Round of 32,Best 3rd #5,Best 3rd #6,Estadio Akron,Guadalajara,Mexico,2026-07-04,TBD,,,,,,
+,Round of 32,Best 3rd #7,Best 3rd #8,Estadio Azteca,Mexico City,Mexico,2026-07-04,TBD,,,,,,
+,Round of 16,R32 W1,R32 W2,AT&T Stadium,Arlington,USA,2026-07-04,TBD,,,,,,
+,Round of 16,R32 W3,R32 W4,MetLife Stadium,East Rutherford,USA,2026-07-05,TBD,,,,,,
+,Round of 16,R32 W5,R32 W6,Rose Bowl,Pasadena,USA,2026-07-05,TBD,,,,,,
+,Round of 16,R32 W7,R32 W8,NRG Stadium,Houston,USA,2026-07-06,TBD,,,,,,
+,Round of 16,R32 W9,R32 W10,SoFi Stadium,Inglewood,USA,2026-07-06,TBD,,,,,,
+,Round of 16,R32 W11,R32 W12,Lumen Field,Seattle,USA,2026-07-07,TBD,,,,,,
+,Round of 16,R32 W13,R32 W14,Hard Rock Stadium,Miami,USA,2026-07-07,TBD,,,,,,
+,Round of 16,R32 W15,R32 W16,Mercedes-Benz Stadium,Atlanta,USA,2026-07-07,TBD,,,,,,
+,Quarter-final,QF1,QF2,AT&T Stadium,Arlington,USA,2026-07-09,TBD,,,,,,
+,Quarter-final,QF3,QF4,MetLife Stadium,East Rutherford,USA,2026-07-10,TBD,,,,,,
+,Quarter-final,QF5,QF6,Rose Bowl,Pasadena,USA,2026-07-10,TBD,,,,,,
+,Quarter-final,QF7,QF8,NRG Stadium,Houston,USA,2026-07-11,TBD,,,,,,
+,Semi-final,SF1,SF2,AT&T Stadium,Arlington,USA,2026-07-14,TBD,,,,,,
+,Semi-final,SF3,SF4,MetLife Stadium,East Rutherford,USA,2026-07-15,TBD,,,,,,
+,3rd Place Match,3rd Place,3rd Place,Hard Rock Stadium,Miami,USA,2026-07-18,TBD,,,,,,
+,Final,Finalist 1,Finalist 2,MetLife Stadium,East Rutherford,USA,2026-07-19,TBD,,,,,,
+`;
+const teamsCSV = `team,group,confederation,fifa_rank,coach,best_wc_result,debut_2026
+Mexico,A,CONCACAF,15,Javier Aguirre,"Quarter-finals (1970,1986)",No
+South Africa,A,CAF,60,Hugo Broos,"Group stage (1998,2002,2010)",No
+South Korea,A,AFC,25,Hong Myung-bo,Semi-finals (2002),No
+Czechia,A,UEFA,41,Ivan Hasek,"Runner-up (1934,1962)",No
+Canada,B,CONCACAF,30,Jesse Marsch,"Group stage (1986,2022)",No
+Switzerland,B,UEFA,19,Murat Yakin,"Quarter-finals (1934,1938,1954)",No
+Qatar,B,AFC,35,Marquez Lopez,Group stage (2022),No
+Bosnia and Herzegovina,B,UEFA,52,Sergej Barbarez,Group stage (2014),No
+Brazil,C,CONMEBOL,6,Dorival Júnior,"Winners (1958,1962,1970,1994,2002)",No
+Morocco,C,CAF,8,Walid Regragui,Semi-finals (2022),No
+Haiti,C,CONCACAF,83,Marc Collat,Group stage (1974),No
+Scotland,C,UEFA,47,Steve Clarke,Group stage (multiple),No
+USA,D,CONCACAF,16,Mauricio Pochettino,Third place (1930),No
+Paraguay,D,CONMEBOL,64,Gustavo Alfaro,Quarter-finals (2010),No
+Australia,D,AFC,26,Tony Popovic,"Round of 16 (2006,2022)",No
+Türkiye,D,UEFA,42,Vincenzo Montella,Third place (2002),No
+Germany,E,UEFA,10,Julian Nagelsmann,"Winners (1954,1974,1990,2014)",No
+Curaçao,E,CONCACAF,81,Dick Advocaat,First appearance,Yes
+Ivory Coast,E,CAF,33,Emerse Faé,"Group stage (2006,2010,2014)",No
+Ecuador,E,CONMEBOL,24,Sebastián Beccacece,Round of 16 (2006),No
+Netherlands,F,UEFA,7,Ronald Koeman,"Runner-up (1974,1978,2010)",No
+Japan,F,AFC,18,Hajime Moriyasu,"Round of 16 (2002,2010,2018,2022)",No
+Sweden,F,UEFA,39,Jon Dahl Tomasson,"Runner-up (1958)",No
+Tunisia,F,CAF,40,Faouzi Benzarti,Group stage (6 apps),No
+Belgium,G,UEFA,9,Domenico Tedesco,Semi-finals (2018),No
+Egypt,G,CAF,29,Hossam El-Badry,Round of 16 (1934),No
+Iran,G,AFC,21,Amir Ghalenoei,Group stage (6 apps),No
+New Zealand,G,OFC,95,Darren Bazeley,"Group stage (1982,2010)",No
+Spain,H,UEFA,2,Luis de la Fuente,Winners (2010),No
+Cape Verde,H,CAF,70,Pedro Brito,First appearance,Yes
+Saudi Arabia,H,AFC,57,Roberto Mancini,Round of 16 (1994),No
+Uruguay,H,CONMEBOL,17,Marcelo Bielsa,"Winners (1930,1950)",No
+France,I,UEFA,1,Didier Deschamps,"Winners (1998,2018)",No
+Senegal,I,CAF,14,Aliou Cissé,Quarter-finals (2002),No
+Norway,I,UEFA,44,Ståle Solbakken,"Round of 16 (1994,1998)",No
+Iraq,I,AFC,61,Graham Arnold,Group stage (1986),No
+Argentina,J,CONMEBOL,3,Lionel Scaloni,"Winners (1978,1986,2022)",No
+Algeria,J,CAF,36,Vladimir Petkovic,Round of 16 (2014),No
+Austria,J,UEFA,23,Ralf Rangnick,Third place (1954),No
+Jordan,J,AFC,68,Hussain Ammouta,First appearance,Yes
+Portugal,K,UEFA,5,Roberto Martínez,"Semi-finals (1966,2006)",No
+DR Congo,K,CAF,51,Sébastien Desabre,Group stage (1974),No
+Uzbekistan,K,AFC,62,Srecko Katanec,First appearance,Yes
+Colombia,K,CONMEBOL,13,Néstor Lorenzo,Quarter-finals (2014),No
+England,L,UEFA,4,Thomas Tuchel,Winners (1966),No
+Croatia,L,UEFA,11,Zlatko Dalić,Runner-up (2018),No
+Ghana,L,CAF,65,Otto Addo,Quarter-finals (2010),No
+Panama,L,CONCACAF,53,Thomas Christiansen,Group stage (2018),No
+`;
+const editionsCSV = `edition,year,host,champion,runner_up,third_place,fourth_place,teams,matches,goals,goals_per_match,attendance,top_scorer,top_scorer_country,top_scorer_goals,start_date,end_date,final_city,host_won,format
+1,1930,Uruguay,Uruguay,Argentina,United States,Yugoslavia,13,18,70,3.89,590549,Guillermo Stábile,Argentina,8,July 13,July 30,Montevideo,No,Round Robin
+2,1934,Italy,Italy,Czechoslovakia,Germany,Austria,16,17,70,4.12,363000,Oldřich Nejedlý,Czechoslovakia,5,May 27,June 10,Rome,Yes,Knockout
+3,1938,France,Italy,Hungary,Brazil,Sweden,15,18,84,4.67,375700,Leônidas,Brazil,7,June 4,June 19,Paris,Yes,Knockout
+4,1950,Brazil,Uruguay,Brazil,Sweden,Spain,13,22,88,4.0,1045246,Ademir,Brazil,8,June 24,July 16,Rio de Janeiro,No,Round Robin Final
+5,1954,Switzerland,West Germany,Hungary,Austria,Uruguay,16,26,140,5.38,768607,Sándor Kocsis,Hungary,11,June 16,July 4,Bern,No,Knockout
+6,1958,Sweden,Brazil,Sweden,France,West Germany,16,35,126,3.6,819810,Just Fontaine,France,13,June 8,June 29,Stockholm,No,Knockout
+7,1962,Chile,Brazil,Czechoslovakia,Chile,Yugoslavia,16,32,89,2.78,893172,Florian Albert / Garrincha / Valentin Ivanov / Leonel Sánchez / Dražan Jerković / Vavá,Multiple,4,May 30,June 17,Santiago,No,Knockout
+8,1966,England,England,West Germany,Portugal,Soviet Union,16,32,89,2.78,1563135,Eusébio,Portugal,9,July 11,July 30,London,Yes,Knockout
+9,1970,Mexico,Brazil,Italy,West Germany,Uruguay,16,32,95,2.97,1603975,Gerd Müller,West Germany,10,May 31,June 21,Mexico City,No,Knockout
+10,1974,West Germany,West Germany,Netherlands,Poland,Brazil,16,38,97,2.55,1865753,Grzegorz Lato,Poland,7,June 13,July 7,Munich,Yes,Knockout
+11,1978,Argentina,Argentina,Netherlands,Brazil,Italy,16,38,102,2.68,1545791,Mario Kempes,Argentina,6,June 1,June 25,Buenos Aires,Yes,Knockout
+12,1982,Spain,Italy,West Germany,Poland,France,24,52,146,2.81,1766277,Paolo Rossi,Italy,6,June 13,July 11,Madrid,No,Knockout
+13,1986,Mexico,Argentina,West Germany,France,Belgium,24,52,132,2.54,2394031,Gary Lineker,England,6,May 31,June 29,Mexico City,No,Knockout
+14,1990,Italy,West Germany,Argentina,Italy,England,24,52,115,2.21,2516215,Salvatore Schillaci,Italy,6,June 8,July 8,Rome,No,Knockout
+15,1994,United States,Brazil,Italy,Sweden,Bulgaria,24,52,141,2.71,3587538,Hristo Stoichkov / Oleg Salenko,Bulgaria / Russia,6,June 17,July 17,Pasadena,No,Knockout
+16,1998,France,France,Brazil,Croatia,Netherlands,32,64,171,2.67,2785100,Davor Šuker,Croatia,6,June 10,July 12,Paris,Yes,Knockout
+17,2002,South Korea / Japan,Brazil,Germany,Turkey,South Korea,32,64,161,2.52,2705197,Ronaldo,Brazil,8,May 31,June 30,Yokohama,No,Knockout
+18,2006,Germany,Italy,France,Germany,Portugal,32,64,147,2.3,3359439,Miroslav Klose,Germany,5,June 9,July 9,Berlin,No,Knockout
+19,2010,South Africa,Spain,Netherlands,Germany,Uruguay,32,64,145,2.27,3178856,Thomas Müller / Wesley Sneijder / David Villa / Diego Forlán,Multiple,5,June 11,July 11,Johannesburg,No,Knockout
+20,2014,Brazil,Germany,Argentina,Netherlands,Brazil,32,64,171,2.67,3429873,James Rodríguez,Colombia,6,June 12,July 13,Rio de Janeiro,No,Knockout
+21,2018,Russia,France,Croatia,Belgium,England,32,64,169,2.64,3031768,Harry Kane,England,6,June 14,July 15,Moscow,No,Knockout
+22,2022,Qatar,Argentina,France,Croatia,Morocco,32,64,172,2.69,3404252,Kylian Mbappé,France,8,November 20,December 18,Lusail,No,Knockout
+`;
+const matchesCSV = `year,stage,team1,score1,score2,team2,venue,city,country,date,notes
+1930,Group Stage,France,4,1,Mexico,Estadio Centenario,Montevideo,Uruguay,1930-07-13,First ever WC match
+1930,Group Stage,USA,3,0,Belgium,Estadio Centenario,Montevideo,Uruguay,1930-07-13,
+1930,Group Stage,Yugoslavia,2,1,Brazil,Estadio Centenario,Montevideo,Uruguay,1930-07-14,
+1930,Group Stage,Uruguay,1,0,Peru,Estadio Centenario,Montevideo,Uruguay,1930-07-18,
+1930,Group Stage,Argentina,6,3,USA,Estadio Centenario,Montevideo,Uruguay,1930-07-26,
+1930,Semi-final,Uruguay,6,1,Yugoslavia,Estadio Centenario,Montevideo,Uruguay,1930-07-27,
+1930,Semi-final,Argentina,6,1,USA,Estadio Centenario,Montevideo,Uruguay,1930-07-26,
+1930,Final,Uruguay,4,2,Argentina,Estadio Centenario,Montevideo,Uruguay,1930-07-30,First WC Final
+1934,Round of 16,Italy,7,1,USA,PNF Stadium,Rome,Italy,1934-05-27,
+1934,Round of 16,Germany,5,2,Belgium,PNF Stadium,Florence,Italy,1934-05-27,
+1934,Quarter-final,Italy,1,1,Spain,PNF Stadium,Florence,Italy,1934-05-31,AET - replay
+1934,Semi-final,Italy,1,0,Austria,San Siro,Milan,Italy,1934-06-03,
+1934,Semi-final,Germany,3,1,Sweden,Stadio Bentegodi,Bologna,Italy,1934-06-03,
+1934,3rd Place,Germany,3,2,Austria,Stadio Bentegodi,Naples,Italy,1934-06-07,
+1934,Final,Italy,2,1,Czechoslovakia,PNF Stadium,Rome,Italy,1934-06-10,AET
+1938,Round of 16,Brazil,6,5,Poland,Stade de la Meinau,Strasbourg,France,1938-06-05,AET - 11 goals!
+1938,Round of 16,Italy,2,1,Norway,Stade de Gerland,Lyon,France,1938-06-05,AET
+1938,Quarter-final,Brazil,1,1,Czechoslovakia,Stade de la Meinau,Bordeaux,France,1938-06-12,Replay
+1938,Semi-final,Italy,2,1,Brazil,Stade de Colombes,Paris,France,1938-06-16,
+1938,Semi-final,Hungary,5,1,Sweden,Stade Olympique,Paris,France,1938-06-16,
+1938,3rd Place,Brazil,4,2,Sweden,Stade de Bordeaux,Bordeaux,France,1938-06-19,
+1938,Final,Italy,4,2,Hungary,Stade de Colombes,Paris,France,1938-06-19,
+1950,Group Stage,Brazil,4,0,Mexico,Estádio do Maracanã,Rio de Janeiro,Brazil,1950-06-24,
+1950,Group Stage,England,0,1,USA,Estádio Independência,Belo Horizonte,Brazil,1950-06-29,Greatest WC upset ever
+1950,Final Round,Brazil,7,1,Sweden,Estádio do Maracanã,Rio de Janeiro,Brazil,1950-07-09,
+1950,Final Round,Uruguay,3,2,Sweden,Estádio do Maracanã,São Paulo,Brazil,1950-07-09,
+1950,Final Round,Uruguay,2,1,Brazil,Estádio do Maracanã,Rio de Janeiro,Brazil,1950-07-16,Maracanazo
+1954,Group Stage,Hungary,9,0,South Korea,Hardturm,Zürich,Switzerland,1954-06-17,
+1954,Group Stage,West Germany,3,8,Hungary,Wankdorf,Bern,Switzerland,1954-06-20,
+1954,Quarter-final,Austria,7,5,Switzerland,Hardturm,Lausanne,Switzerland,1954-06-26,Highest scoring WC match ever
+1954,Semi-final,West Germany,6,1,Austria,Wankdorf,Basel,Switzerland,1954-06-30,
+1954,Semi-final,Hungary,4,2,Uruguay,Stade Olympique,Lausanne,Switzerland,1954-06-30,
+1954,3rd Place,Austria,3,1,Uruguay,Hardturm,Zürich,Switzerland,1954-07-03,
+1954,Final,West Germany,3,2,Hungary,Wankdorf,Bern,Switzerland,1954-07-04,Miracle of Bern
+1958,Group Stage,Brazil,3,0,Austria,Ryavallen,Borås,Sweden,1958-06-08,
+1958,Group Stage,France,7,3,Paraguay,Idrottsparken,Norrköping,Sweden,1958-06-08,Fontaine hat-trick
+1958,Quarter-final,France,4,0,Northern Ireland,Ullevi,Gothenburg,Sweden,1958-06-19,
+1958,Semi-final,Brazil,5,2,France,Ullevi,Gothenburg,Sweden,1958-06-24,
+1958,Semi-final,Sweden,3,1,West Germany,Ullevi,Gothenburg,Sweden,1958-06-24,
+1958,3rd Place,France,6,3,West Germany,Ullevi,Gothenburg,Sweden,1958-06-28,Fontaine scores 4
+1958,Final,Brazil,5,2,Sweden,Råsunda,Stockholm,Sweden,1958-06-29,Pelé scores 2 at 17
+1962,Group Stage,Soviet Union,2,0,Yugoslavia,Estadio El Teniente,Rancagua,Chile,1962-05-31,
+1962,Group Stage,Italy,0,0,Chile,Estadio Nacional,Santiago,Chile,1962-06-02,Battle of Santiago
+1962,Quarter-final,Brazil,3,1,England,Estadio Sausalito,Viña del Mar,Chile,1962-06-10,
+1962,Semi-final,Brazil,4,2,Chile,Estadio Nacional,Santiago,Chile,1962-06-13,
+1962,Semi-final,Czechoslovakia,3,1,Yugoslavia,Estadio El Teniente,Vina del Mar,Chile,1962-06-13,
+1962,3rd Place,Chile,1,0,Yugoslavia,Estadio Nacional,Santiago,Chile,1962-06-16,
+1962,Final,Brazil,3,1,Czechoslovakia,Estadio Nacional,Santiago,Chile,1962-06-17,
+1966,Group Stage,England,0,0,Uruguay,Wembley,London,England,1966-07-11,
+1966,Group Stage,North Korea,1,0,Italy,Ayresome Park,Middlesbrough,England,1966-07-19,Biggest WC upset
+1966,Quarter-final,North Korea,3,5,Portugal,Goodison Park,Liverpool,England,1966-07-23,Eusébio scores 4
+1966,Quarter-final,England,1,0,Argentina,Wembley,London,England,1966-07-23,
+1966,Semi-final,England,2,1,Portugal,Wembley,London,England,1966-07-26,
+1966,Semi-final,West Germany,2,1,Soviet Union,Goodison Park,Liverpool,England,1966-07-25,
+1966,3rd Place,Portugal,2,1,Soviet Union,Wembley,London,England,1966-07-28,
+1966,Final,England,4,2,West Germany,Wembley,London,England,1966-07-30,Geoff Hurst hat-trick
+1970,Group Stage,Brazil,4,1,Czechoslovakia,Estadio Jalisco,Guadalajara,Mexico,1970-06-03,
+1970,Group Stage,West Germany,3,10,Bulgaria,Estadio Nou Camp,León,Mexico,1970-06-02,
+1970,Quarter-final,Brazil,4,2,Peru,Estadio Jalisco,Guadalajara,Mexico,1970-06-14,
+1970,Quarter-final,West Germany,3,2,England,Estadio Nou Camp,León,Mexico,1970-06-14,AET - England 2-0 up
+1970,Semi-final,Italy,4,3,West Germany,Estadio Azteca,Mexico City,Mexico,1970-06-17,Game of the Century AET
+1970,Semi-final,Brazil,3,1,Uruguay,Estadio Jalisco,Guadalajara,Mexico,1970-06-17,
+1970,3rd Place,West Germany,1,0,Uruguay,Estadio Azteca,Mexico City,Mexico,1970-06-20,
+1970,Final,Brazil,4,1,Italy,Estadio Azteca,Mexico City,Mexico,1970-06-21,Brazil keep the Jules Rimet
+1974,Group Stage,East Germany,1,0,West Germany,Volksparkstadion,Hamburg,West Germany,1974-06-22,Only time they met
+1974,Group Stage,Brazil,0,0,Yugoslavia,Olympiastadion,Berlin,West Germany,1974-06-18,
+1974,Semi-final Round,Netherlands,2,0,Brazil,Westfalenstadion,Dortmund,West Germany,1974-07-03,
+1974,Semi-final Round,West Germany,1,0,Poland,Olympiastadion,Frankfurt,West Germany,1974-07-03,
+1974,3rd Place,Poland,1,0,Brazil,Olympiastadion,Munich,West Germany,1974-07-06,
+1974,Final,West Germany,2,1,Netherlands,Olympiastadion,Munich,West Germany,1974-07-07,
+1978,Group Stage,Argentina,2,1,Hungary,El Monumental,Buenos Aires,Argentina,1978-06-02,
+1978,Group Stage,Italy,1,0,Argentina,El Monumental,Buenos Aires,Argentina,1978-06-10,
+1978,Group Stage,Argentina,6,0,Peru,El Monumental,Buenos Aires,Argentina,1978-06-21,Controversial result
+1978,3rd Place,Brazil,2,1,Italy,El Monumental,Buenos Aires,Argentina,1978-06-24,
+1978,Final,Argentina,3,1,Netherlands,El Monumental,Buenos Aires,Argentina,1978-06-25,AET - Kempes 2
+1982,Group Stage,Algeria,2,1,West Germany,El Molinon,Gijón,Spain,1982-06-16,Biggest WC upset 1982
+1982,Group Stage,West Germany,1,0,Austria,El Molinon,Gijón,Spain,1982-06-25,Disgrace of Gijón
+1982,Group Stage,Brazil,3,1,Argentina,Sarriá,Barcelona,Spain,1982-06-02,
+1982,Quarter-final,West Germany,0,0,France,Ramón Sánchez Pizjuán,Seville,Spain,1982-07-08,First WC shootout - Germany win 5-4 pens
+1982,Semi-final,Italy,2,0,Poland,Camp Nou,Barcelona,Spain,1982-07-08,
+1982,3rd Place,Poland,3,2,France,Estadio Metropolitano,Madrid,Spain,1982-07-10,
+1982,Final,Italy,3,1,West Germany,Bernabéu,Madrid,Spain,1982-07-11,Rossi wins Golden Boot
+1986,Group Stage,Denmark,6,1,Uruguay,Estadio Neza,Nezahualcóyotl,Mexico,1986-06-08,
+1986,Round of 16,Belgium,4,3,Soviet Union,Estadio Jalisco,Guadalajara,Mexico,1986-06-15,AET
+1986,Quarter-final,Argentina,2,1,England,Estadio Azteca,Mexico City,Mexico,1986-06-22,Hand of God + Goal of Century
+1986,Quarter-final,France,0,0,Brazil,Estadio Jalisco,Guadalajara,Mexico,1986-06-21,France win 4-3 pens
+1986,Semi-final,Argentina,2,0,Belgium,Estadio Azteca,Mexico City,Mexico,1986-06-25,Maradona 2 goals
+1986,Semi-final,West Germany,2,0,France,Estadio Jalisco,Guadalajara,Mexico,1986-06-25,
+1986,3rd Place,France,4,2,Belgium,Estadio Cuauhtémoc,Puebla,Mexico,1986-06-28,
+1986,Final,Argentina,3,2,West Germany,Estadio Azteca,Mexico City,Mexico,1986-06-29,Maradona's WC
+1990,Group Stage,Argentina,0,1,Cameroon,San Siro,Milan,Italy,1990-06-08,Greatest WC upset 1990
+1990,Group Stage,Colombia,1,1,West Germany,Stadio Giuseppe Meazza,Milan,Italy,1990-06-19,Rene Higuita error
+1990,Round of 16,Ireland,0,0,Romania,Stadio Luigi Ferraris,Genoa,Italy,1990-06-25,Ireland win 5-4 pens
+1990,Quarter-final,West Germany,1,0,Czechoslovakia,Stadio delle Alpi,Turin,Italy,1990-07-01,
+1990,Quarter-final,Argentina,0,0,Yugoslavia,Stadio Marc Antonio Bentegodi,Florence,Italy,1990-07-01,Argentina win 3-2 pens
+1990,Semi-final,West Germany,1,1,England,Stadio delle Alpi,Turin,Italy,1990-07-04,Germany win 4-3 pens - Gazza cries
+1990,Semi-final,Argentina,1,1,Italy,San Paolo,Naples,Italy,1990-07-03,Argentina win 4-3 pens
+1990,3rd Place,Italy,2,1,England,Stadio San Nicola,Bari,Italy,1990-07-07,Schillaci Golden Boot
+1990,Final,West Germany,1,0,Argentina,Stadio Olimpico,Rome,Italy,1990-07-08,Penalty - Brehme
+1994,Group Stage,Bolivia,0,1,Germany,Pontiac Silverdome,Detroit,USA,1994-06-17,First indoor WC match
+1994,Group Stage,Russia,6,1,Cameroon,Stanford Stadium,Palo Alto,USA,1994-06-28,Salenko 5 goals
+1994,Group Stage,Brazil,3,0,Russia,Stanford Stadium,Stanford,USA,1994-06-28,
+1994,Quarter-final,Brazil,1,0,Netherlands,Cotton Bowl,Dallas,USA,1994-07-09,Bebeto cradle celebration
+1994,Semi-final,Brazil,1,0,Sweden,Rose Bowl,Pasadena,USA,1994-07-13,
+1994,Semi-final,Italy,2,1,Bulgaria,Giants Stadium,New Jersey,USA,1994-07-13,
+1994,3rd Place,Sweden,4,0,Bulgaria,Rose Bowl,Pasadena,USA,1994-07-16,
+1994,Final,Brazil,0,0,Italy,Rose Bowl,Pasadena,USA,1994-07-17,Brazil win 3-2 pens - Baggio misses
+1998,Group Stage,Brazil,2,1,Scotland,Stade de France,Saint-Denis,France,1998-06-10,
+1998,Group Stage,Nigeria,3,2,Spain,Stade de la Mosson,Montpellier,France,1998-06-13,
+1998,Round of 16,Argentina,2,2,England,Stade Geoffroy-Guichard,Saint-Étienne,France,1998-06-30,Beckham sent off - Argentina win 4-3 pens
+1998,Round of 16,France,1,0,Paraguay,Félix Bollaert,Lens,France,1998-06-28,AET - Blanc golden goal
+1998,Quarter-final,Netherlands,2,1,Argentina,Stade Vélodrome,Marseille,France,1998-07-04,Bergkamp goal of tournament
+1998,Quarter-final,France,0,0,Italy,Stade de France,Saint-Denis,France,1998-07-03,France win 4-3 pens
+1998,Semi-final,France,2,1,Croatia,Stade de France,Saint-Denis,France,1998-07-08,
+1998,Semi-final,Brazil,1,1,Netherlands,Stade Vélodrome,Marseille,France,1998-07-07,Brazil win 4-2 pens
+1998,3rd Place,Croatia,2,1,Netherlands,Parc des Princes,Paris,France,1998-07-11,
+1998,Final,France,3,0,Brazil,Stade de France,Saint-Denis,France,1998-07-12,Ronaldo fit? France dominate
+2002,Group Stage,Senegal,1,0,France,Seoul World Cup Stadium,Seoul,South Korea,2002-05-31,Defending champions out in groups
+2002,Group Stage,South Korea,2,0,Portugal,Suwon World Cup Stadium,Suwon,South Korea,2002-06-14,
+2002,Round of 16,South Korea,2,1,Italy,Daejeon World Cup Stadium,Daejeon,South Korea,2002-06-18,AET - Ahn golden goal
+2002,Quarter-final,South Korea,0,0,Spain,Gwangju World Cup Stadium,Gwangju,South Korea,2002-06-22,South Korea win 5-3 pens
+2002,Quarter-final,Brazil,2,1,England,Shizuoka Stadium,Shizuoka,Japan,2002-06-21,Ronaldo free kick
+2002,Semi-final,Brazil,1,0,Turkey,Saitama Stadium,Saitama,Japan,2002-06-26,
+2002,Semi-final,Germany,1,0,South Korea,Seoul World Cup Stadium,Seoul,South Korea,2002-06-25,
+2002,3rd Place,Turkey,3,2,South Korea,Daegu World Cup Stadium,Daegu,South Korea,2002-06-29,
+2002,Final,Brazil,2,0,Germany,Yokohama International,Yokohama,Japan,2002-06-30,Ronaldo 2 goals
+2006,Group Stage,Germany,4,2,Costa Rica,Allianz Arena,Munich,Germany,2006-06-09,Opening match
+2006,Group Stage,Australia,3,1,Japan,Fritz Walter Stadion,Kaiserslautern,Germany,2006-06-12,
+2006,Round of 16,Italy,1,0,Australia,Fritz Walter Stadion,Kaiserslautern,Germany,2006-06-26,AET Totti pen
+2006,Round of 16,Portugal,1,0,Netherlands,Allianz Arena,Nuremberg,Germany,2006-06-25,Battle of Nuremberg - 4 red cards
+2006,Quarter-final,Italy,3,0,Ukraine,Olympiastadion,Hamburg,Germany,2006-06-30,Toni 2 goals
+2006,Quarter-final,Germany,1,1,Argentina,Olympiastadion,Berlin,Germany,2006-06-30,Germany win 4-2 pens
+2006,Semi-final,Italy,2,0,Germany,Signal Iduna Park,Dortmund,Germany,2006-07-04,Grosso + Del Piero AET injury time
+2006,Semi-final,Portugal,0,1,France,Allianz Arena,Munich,Germany,2006-07-05,Zidane pen
+2006,3rd Place,Germany,3,1,Portugal,Gottlieb-Daimler-Stadion,Stuttgart,Germany,2006-07-08,
+2006,Final,Italy,1,1,France,Olympiastadion,Berlin,Germany,2006-07-09,Zidane headbutt - Italy win 5-3 pens
+2010,Group Stage,South Africa,1,1,Mexico,Soccer City,Johannesburg,South Africa,2010-06-11,First WC in Africa
+2010,Group Stage,England,1,1,USA,Royal Bafokeng,Rustenburg,South Africa,2010-06-12,Green howler
+2010,Group Stage,Germany,4,0,Australia,Moses Mabhida,Durban,South Africa,2010-06-13,
+2010,Round of 16,USA,1,2,Ghana,Royal Bafokeng,Rustenburg,South Africa,2010-06-26,AET
+2010,Round of 16,England,1,4,Germany,Free State Stadium,Bloemfontein,South Africa,2010-06-27,Lampard ghost goal
+2010,Quarter-final,Argentina,0,4,Germany,Cape Town Stadium,Cape Town,South Africa,2010-07-03,
+2010,Quarter-final,Netherlands,2,1,Brazil,Nelson Mandela Bay,Port Elizabeth,South Africa,2010-07-02,Robben goal
+2010,Semi-final,Netherlands,3,2,Uruguay,Cape Town Stadium,Cape Town,South Africa,2010-07-06,
+2010,Semi-final,Spain,1,0,Germany,Moses Mabhida,Durban,South Africa,2010-07-07,Puyol header
+2010,3rd Place,Uruguay,2,3,Germany,Nelson Mandela Bay,Port Elizabeth,South Africa,2010-07-10,Forlan Golden Ball
+2010,Final,Spain,1,0,Netherlands,Soccer City,Johannesburg,South Africa,2010-07-11,AET - Iniesta
+2014,Group Stage,Brazil,3,1,Croatia,Arena de São Paulo,São Paulo,Brazil,2014-06-12,Opening - OG + Neymar 2
+2014,Group Stage,Spain,1,5,Netherlands,Arena Fonte Nova,Salvador,Brazil,2014-06-13,Defending champs thrashed
+2014,Group Stage,Uruguay,2,1,England,Arena Corinthians,São Paulo,Brazil,2014-06-19,Suárez 2
+2014,Round of 16,Colombia,2,0,Uruguay,Maracanã,Rio de Janeiro,Brazil,2014-06-28,Suárez bites Chiellini
+2014,Round of 16,Germany,2,1,Algeria,Estadio Beira-Rio,Porto Alegre,Brazil,2014-06-30,AET
+2014,Quarter-final,Argentina,0,0,Belgium,Estadio Nacional,Brasília,Brazil,2014-07-05,Higuaín - Argentina win 1-0
+2014,Quarter-final,Germany,1,0,France,Maracanã,Rio de Janeiro,Brazil,2014-07-04,Hummels header
+2014,Semi-final,Brazil,1,7,Germany,Estadio Mineirão,Belo Horizonte,Brazil,2014-07-08,Mineirazo - biggest WC shock
+2014,Semi-final,Argentina,0,0,Netherlands,Arena Corinthians,São Paulo,Brazil,2014-07-09,Argentina win 4-2 pens
+2014,3rd Place,Brazil,0,3,Netherlands,Estadio Nacional,Brasília,Brazil,2014-07-12,
+2014,Final,Germany,1,0,Argentina,Maracanã,Rio de Janeiro,Brazil,2014-07-13,AET - Götze 113th min
+2018,Group Stage,Russia,5,0,Saudi Arabia,Luzhniki,Moscow,Russia,2018-06-14,Opening match
+2018,Group Stage,Germany,0,1,Mexico,Luzhniki,Moscow,Russia,2018-06-17,Defending champs shocked
+2018,Group Stage,Spain,3,3,Portugal,Fisht Olympic,Sochi,Russia,2018-06-15,Ronaldo hat-trick
+2018,Round of 16,Argentina,1,3,France,Kazan Arena,Kazan,Russia,2018-06-30,Mbappé double - Pavard screamer
+2018,Round of 16,Spain,1,1,Russia,Luzhniki,Moscow,Russia,2018-07-01,Russia win 4-3 pens
+2018,Round of 16,Brazil,2,0,Mexico,Samara Arena,Samara,Russia,2018-07-02,Neymar + Firmino
+2018,Quarter-final,Russia,2,2,Croatia,Fisht Olympic,Sochi,Russia,2018-07-07,Croatia win 4-3 pens
+2018,Quarter-final,Belgium,2,1,Brazil,Kazan Arena,Kazan,Russia,2018-07-06,De Bruyne assist + Chadli goal
+2018,Semi-final,France,1,0,Belgium,Saint Petersburg,St Petersburg,Russia,2018-07-10,Umtiti header
+2018,Semi-final,Croatia,2,1,England,Luzhniki,Moscow,Russia,2018-07-11,AET - Mandzukic
+2018,3rd Place,Belgium,2,0,England,Saint Petersburg,St Petersburg,Russia,2018-07-14,
+2018,Final,France,4,2,Croatia,Luzhniki,Moscow,Russia,2018-07-15,Mbappé scores - youngest since Pelé
+2022,Group Stage,Qatar,0,2,Ecuador,Al Bayt Stadium,Al Khor,Qatar,2022-11-20,Opening match - Qatar humbled at home
+2022,Group Stage,Saudi Arabia,2,1,Argentina,Lusail Stadium,Lusail,Qatar,2022-11-22,Biggest WC upset 2022
+2022,Group Stage,Germany,1,2,Japan,Khalifa International,Al Rayyan,Qatar,2022-11-23,
+2022,Group Stage,Spain,1,2,Japan,Khalifa International,Al Rayyan,Qatar,2022-12-01,
+2022,Group Stage,Germany,4,2,Costa Rica,Al Bayt Stadium,Al Khor,Qatar,2022-12-01,Germany out despite winning
+2022,Round of 16,Morocco,0,0,Spain,Education City Stadium,Al Rayyan,Qatar,2022-12-06,Morocco win 3-0 pens
+2022,Round of 16,France,3,1,Poland,Al Thumama Stadium,Doha,Qatar,2022-12-04,Mbappé double
+2022,Round of 16,Netherlands,3,1,USA,Khalifa International,Al Rayyan,Qatar,2022-12-03,
+2022,Quarter-final,Morocco,1,0,Portugal,Al Thumama Stadium,Doha,Qatar,2022-12-10,En-Nesyri - historic
+2022,Quarter-final,France,2,1,England,Al Bayt Stadium,Al Khor,Qatar,2022-12-10,Kane pen miss
+2022,Semi-final,Argentina,3,0,Croatia,Lusail Stadium,Lusail,Qatar,2022-12-13,Messi pen + Álvarez 2
+2022,Semi-final,France,2,0,Morocco,Al Bayt Stadium,Al Khor,Qatar,2022-12-14,
+2022,3rd Place,Croatia,2,1,Morocco,Khalifa International,Al Rayyan,Qatar,2022-12-17,
+2022,Final,Argentina,3,3,France,Lusail Stadium,Lusail,Qatar,2022-12-18,AET - Argentina win 4-2 pens - GOAT final
+`;
+const scorersCSV = `edition,year,player,country,position,goals,assists,penalties,matches_played,host,team_result
+1,1930,Guillermo Stábile,Argentina,FW,8,0,0,4,Uruguay,Champions
+2,1934,Oldřich Nejedlý,Czechoslovakia,FW,5,0,0,4,Italy,Semi-final
+3,1938,Leônidas,Brazil,FW,7,0,0,5,France,Third place
+4,1950,Ademir,Brazil,FW,8,0,0,6,Brazil,Runner-up
+5,1954,Sándor Kocsis,Hungary,FW,11,0,0,5,Switzerland,Runner-up
+6,1958,Just Fontaine,France,FW,13,0,0,6,Sweden,Third place
+7,1962,Multiple Winners,Multiple,FW,4,0,0,6,Chile,Varies
+8,1966,Eusébio,Portugal,FW,9,0,0,6,England,Third place
+9,1970,Gerd Müller,West Germany,FW,10,0,0,6,Mexico,Third place
+10,1974,Grzegorz Lato,Poland,FW,7,0,0,7,West Germany,Third place
+11,1978,Mario Kempes,Argentina,FW,6,0,0,7,Argentina,Champions
+12,1982,Paolo Rossi,Italy,FW,6,0,0,7,Spain,Champions
+13,1986,Gary Lineker,England,FW,6,0,0,5,Mexico,Quarter-final
+14,1990,Salvatore Schillaci,Italy,FW,6,0,0,7,Italy,Third place
+15,1994,Hristo Stoichkov,Bulgaria,FW,6,0,0,6,United States,Semi-final
+16,1998,Davor Šuker,Croatia,FW,6,0,0,6,France,Third place
+17,2002,Ronaldo,Brazil,FW,8,0,0,7,South Korea/Japan,Champions
+18,2006,Miroslav Klose,Germany,FW,5,0,0,7,Germany,Third place
+19,2010,Thomas Müller,Germany,FW,5,3,0,6,South Africa,Third place
+20,2014,James Rodríguez,Colombia,FW,6,2,0,5,Brazil,Quarter-final
+21,2018,Harry Kane,England,FW,6,0,0,6,Russia,Fourth place
+22,2022,Kylian Mbappé,France,FW,8,2,0,7,Qatar,Runner-up
+`;
+function parseCSV(raw) {
+  const lines = raw.trim().split(/\r?\n/);
+  if (!lines.length) return [];
+  const headers = lines.shift().split(/,(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)/).map(h => h.trim());
+  return lines.filter(Boolean).map(line => {
+    const values = line.split(/,(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)/).map(v => v.trim().replace(/^\"|\"$/g, ''));
+    const obj = {};
+    headers.forEach((key, index) => obj[key] = values[index] === undefined ? '' : values[index]);
+    return obj;
+  });
+}
+const fixturesData = parseCSV(fixturesCSV);
+const teamsData = parseCSV(teamsCSV);
+const editionsData = parseCSV(editionsCSV);
+const matchesData = parseCSV(matchesCSV);
+const scorersData = parseCSV(scorersCSV);
+const stats = {
+  totalGoals: editionsData.reduce((sum, row) => sum + (parseInt(row.goals) || 0), 0),
+  matchCount: editionsData.reduce((sum, row) => sum + (parseInt(row.matches) || 0), 0),
+  teamCount: new Set(teamsData.map(r => r.team)).size,
+  championCount: new Set(editionsData.map(r => r.champion)).size
+};
+function formatNumber(value) { return value.toLocaleString('en-US'); }
+function buildPieData() {
+  const map = {};
+  matchesData.forEach(row => {
+    const s1 = parseInt(row.score1) || 0;
+    const s2 = parseInt(row.score2) || 0;
+    if (row.team1) map[row.team1] = (map[row.team1] || 0) + s1;
+    if (row.team2) map[row.team2] = (map[row.team2] || 0) + s2;
+  });
+  const sorted = Object.entries(map).sort((a, b) => b[1] - a[1]);
+  const top = sorted.slice(0, 8);
+  const labels = top.map(([team]) => team);
+  const values = top.map(([, goals]) => goals);
+  const other = sorted.slice(8).reduce((sum, [, goals]) => sum + goals, 0);
+  if (other) { labels.push('Other squads'); values.push(other); }
+  return { labels, values };
+}
+function buildBarData() {
+  const scorers = scorersData.map(row => ({ name: row.player, goals: parseInt(row.goals) || 0, assists: parseInt(row.assists) || 0 })).sort((a,b) => b.goals - a.goals).slice(0, 12);
+  return { labels: scorers.map(r => r.name), goals: scorers.map(r => r.goals), assists: scorers.map(r => r.assists) };
+}
+function buildLineData() {
+  const data = editionsData.map(row => ({ year: parseInt(row.year) || 0, goals: parseFloat(row.goals) || 0 })).sort((a,b) => a.year - b.year);
+  return { labels: data.map(r => r.year), values: data.map(r => r.goals) };
+}
+function buildRadarData() {
+  const groups = ['UEFA', 'CONMEBOL', 'CONCACAF', 'CAF', 'AFC'];
+  const metrics = groups.map(confed => {
+    const rows = teamsData.filter(row => row.confederation === confed);
+    const avgRank = rows.reduce((sum, row) => sum + (parseInt(row.fifa_rank) || 100), 0) / Math.max(rows.length, 1);
+    const eliteCount = rows.filter(row => (parseInt(row.fifa_rank) || 100) <= 20).length;
+    const debutCount = rows.filter(row => row.debut_2026 === 'Yes').length;
+    const titlePedigree = rows.filter(row => /Winners|Runner-up|Semi-finals|Third place/i.test(row.best_wc_result)).length;
+    return { confed, squadDepth: rows.length, rankPower: Math.max(0, Math.round(105 - avgRank)), eliteSignal: eliteCount * 12, debutSpark: debutCount * 12, pedigree: titlePedigree * 8 };
+  });
+  const labels = groups;
+  const datasetDefs = [
+    ['Squad Depth', 'squadDepth', 'rgba(255,215,0,0.95)'],
+    ['Rank Power', 'rankPower', 'rgba(0,191,255,0.95)'],
+    ['Elite Signal', 'eliteSignal', 'rgba(255,165,0,0.95)'],
+    ['Debut Spark', 'debutSpark', 'rgba(192,57,43,0.95)'],
+    ['Pedigree', 'pedigree', 'rgba(30,144,255,0.95)']
+  ];
+  const datasets = datasetDefs.map(([label, key, color]) => ({
+    label,
+    data: metrics.map(row => row[key]),
+    borderColor: color,
+    backgroundColor: color.replace('0.95', '0.18'),
+    borderWidth: 2,
+    pointRadius: 4,
+    fill: true
+  }));
+  return { labels, datasets };
+}
+function buildHBarData() {
+  const map = fixturesData.reduce((acc, row) => { const venue = row.venue || 'TBD'; acc[venue] = (acc[venue] || 0) + 1; return acc; }, {});
+  const list = Object.entries(map).sort((a,b) => b[1] - a[1]).slice(0, 12);
+  return { labels: list.map(([venue]) => venue), values: list.map(([, total]) => total) };
+}
+/*
+Legacy helper names are intentionally left unused; each current chart now maps to
+one source file in order: matches, scorers, editions, teams, fixtures.
+*/
+function buildFixtureCountryData() {
+  const map = fixturesData.reduce((acc, row) => { const country = row.country || 'Unknown'; acc[country] = (acc[country] || 0) + 1; return acc; }, {});
+  const labels = Object.keys(map);
+  const values = labels.map(label => map[label]);
+  return { labels, values };
+}
+function buildRankingData() {
+  const teams = teamsData.map(row => ({ name: row.team, rank: parseInt(row.fifa_rank) || 100 })).sort((a,b) => a.rank - b.rank).slice(0, 16);
+  return { labels: teams.map(r => r.name), values: teams.map(r => 101 - r.rank) };
+}
+function buildHistoricTeamRadarData() {
+  const teams = {};
+  matchesData.forEach(row => {
+    const t1 = row.team1?.trim();
+    const t2 = row.team2?.trim();
+    const s1 = parseInt(row.score1) || 0;
+    const s2 = parseInt(row.score2) || 0;
+    if (!t1 || !t2) return;
+    if (!teams[t1]) teams[t1] = { goalsFor: 0, goalsAgainst: 0, wins: 0, draws: 0, losses: 0, matches: 0 };
+    if (!teams[t2]) teams[t2] = { goalsFor: 0, goalsAgainst: 0, wins: 0, draws: 0, losses: 0, matches: 0 };
+    teams[t1].goalsFor += s1;
+    teams[t1].goalsAgainst += s2;
+    teams[t2].goalsFor += s2;
+    teams[t2].goalsAgainst += s1;
+    teams[t1].matches += 1;
+    teams[t2].matches += 1;
+    if (s1 > s2) { teams[t1].wins += 1; teams[t2].losses += 1; }
+    else if (s1 < s2) { teams[t2].wins += 1; teams[t1].losses += 1; }
+    else { teams[t1].draws += 1; teams[t2].draws += 1; }
+  });
+  const topTeams = Object.entries(teams).sort((a,b) => b[1].matches - a[1].matches).slice(0, 5);
+  const labels = topTeams.map(([team]) => team);
+  const colors = ['rgba(255,215,0,0.95)', 'rgba(0,191,255,0.95)', 'rgba(255,165,0,0.95)', 'rgba(192,57,43,0.95)', 'rgba(139,0,0,0.95)'];
+  const metrics = ['goalsFor','goalsAgainst','wins','draws','losses'];
+  const datasets = metrics.map((metric, idx) => ({
+    label: metric.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase()),
+    data: topTeams.map(([, values]) => values[metric]),
+    borderColor: colors[idx % colors.length],
+    backgroundColor: colors[idx % colors.length].replace('0.95', '0.22'),
+    borderWidth: 2,
+    pointRadius: 4,
+    fill: true
+  }));
+  return { labels, datasets };
+}
+function buildScorerHBarData() {
+  const list = scorersData.map(row => ({ name: row.player, goals: parseInt(row.goals) || 0 })).sort((a,b) => b.goals - a.goals).slice(0, 10);
+  return { labels: list.map(r => r.name), values: list.map(r => r.goals) };
+}
+function makeGradient(ctx, afterColor, beforeColor) {
+  const gradient = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height);
+  gradient.addColorStop(0, beforeColor);
+  gradient.addColorStop(1, afterColor);
+  return gradient;
+}
+function buildChart(ctx, config) { return new Chart(ctx, config); }
+function renderCharts() {
+  document.getElementById('statMatches').textContent = formatNumber(stats.matchCount);
+  document.getElementById('statGoals').textContent = formatNumber(stats.totalGoals);
+  document.getElementById('statTeams').textContent = formatNumber(stats.teamCount);
+  document.getElementById('statChampions').textContent = formatNumber(stats.championCount);
+  const pie = buildPieData();
+  const bar = buildBarData();
+  const line = buildLineData();
+  const radar = buildRadarData();
+  const hbar = buildHBarData();
+  buildChart(document.getElementById('chartPie'), {
+    type: 'doughnut',
+    data: { labels: pie.labels, datasets: [{ data: pie.values, backgroundColor: ['#FFD700','#C0392B','#00BFFF','#8B0000','#FFA500','#1E90FF','#7f1d1d','#f59e0b','#2dd4bf'], borderColor: '#0a0a0a', borderWidth: 2, hoverOffset: 10 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '58%', plugins: { legend: { position: 'bottom', labels: { color: '#eee', boxWidth: 14, padding: 16 } }, tooltip: { backgroundColor: '#090a0c', borderColor: '#00BFFF', borderWidth: 1, titleColor: '#FFD700', bodyColor: '#fff', callbacks: { label: ctx => `${ctx.label}: ${ctx.parsed} goals` } } } }
+  });
+  buildChart(document.getElementById('chartBar'), {
+    type: 'bar',
+    data: { labels: bar.labels, datasets: [
+      { label: 'Goals', data: bar.goals, backgroundColor: '#C0392B', borderColor: '#FFD700', borderWidth: 1, borderRadius: 4 },
+      { label: 'Assists', data: bar.assists, backgroundColor: '#00BFFF', borderColor: '#1E90FF', borderWidth: 1, borderRadius: 4 }
+    ] },
+    options: { responsive: true, maintainAspectRatio: false, animation: { duration: 1200, easing: 'easeOutQuart' }, scales: { x: { ticks: { color: '#FFD700', maxRotation: 70, minRotation: 35 }, grid: { color: 'rgba(255,215,0,0.08)' } }, y: { beginAtZero: true, ticks: { color: '#FFD700' }, grid: { color: 'rgba(0,191,255,0.1)' } } }, plugins: { legend: { labels: { color: '#ffd700' } }, tooltip: { backgroundColor: '#090a0c', borderColor: '#00BFFF', borderWidth: 1, titleColor: '#FFD700', bodyColor: '#fff' } } }
+  });
+  const ctxLine = document.getElementById('chartLine').getContext('2d');
+  buildChart(ctxLine, {
+    type: 'line',
+    data: { labels: line.labels, datasets: [{ label: 'Goals per Edition', data: line.values, fill: true, tension: 0.32, borderColor: '#FFD700', backgroundColor: makeGradient(ctxLine, 'rgba(192,57,43,0.08)', 'rgba(255,215,0,0.42)'), pointBackgroundColor: '#00BFFF', pointBorderColor: '#fff', pointRadius: 4 }] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: '#FFD700' }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: '#FFD700' }, grid: { color: 'rgba(255,215,0,0.1)' } } }, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#090a0c', borderColor: '#00BFFF', borderWidth: 1, titleColor: '#FFD700', bodyColor: '#fff' } } }
+  });
+  buildChart(document.getElementById('chartRadar'), {
+    type: 'radar',
+    data: { labels: radar.labels, datasets: radar.datasets },
+    options: { responsive: true, maintainAspectRatio: false, scales: { r: { pointLabels: { color: '#fff', font: { size: 12 } }, ticks: { color: '#FFD700', backdropColor: 'rgba(0,0,0,0.35)' }, grid: { color: 'rgba(255,255,255,0.08)' }, angleLines: { color: 'rgba(0,191,255,0.16)' }, suggestedMin: 0, suggestedMax: 100 } }, plugins: { legend: { labels: { color: '#ffd700' } }, tooltip: { backgroundColor: '#090a0c', borderColor: '#00BFFF', borderWidth: 1, titleColor: '#FFD700', bodyColor: '#fff' } } }
+  });
+  buildChart(document.getElementById('chartHBar'), {
+    type: 'bar',
+    data: { labels: hbar.labels, datasets: [{ label: 'Scheduled matches', data: hbar.values, backgroundColor: hbar.labels.map((_, i) => i % 2 ? '#8B0000' : '#1E90FF'), borderColor: '#FFD700', borderWidth: 1, borderRadius: 4 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { beginAtZero: true, ticks: { color: '#FFD700' }, grid: { color: 'rgba(0,191,255,0.08)' } }, y: { ticks: { color: '#FFD700' }, grid: { display: false } } }, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#090a0c', borderColor: '#00BFFF', borderWidth: 1, titleColor: '#FFD700', bodyColor: '#fff', callbacks: { label: ctx => `${ctx.parsed.x} fixtures` } } } }
+  });
+}
+window.addEventListener('DOMContentLoaded', () => {
+  renderCharts();
+  setTimeout(() => {
+    const loader = document.getElementById('loader');
+    loader.style.opacity = '0';
+    loader.style.pointerEvents = 'none';
+    setTimeout(() => loader.remove(), 420);
+  }, 900);
+});
+</script>
+</body>
+</html>
